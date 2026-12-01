@@ -20,6 +20,22 @@ public class Usuario {
     @Column(name = "senha_hash", length = 255)
     private String senhaHash;
 
+    @Column(name = "pix_tipo", length = 10)
+    private String pixTipo;
+
+    @Column(name = "pix_chave", length = 254)
+    private String pixChave;
+
+    public ChavePix getPix() {
+        return pixChave == null ? null : new ChavePix(pixTipo, pixChave);
+    }
+
+    public void atualizarPix(String tipo, String chave) {
+        var pix = ChavePix.validar(tipo, chave);
+        pixTipo = pix == null ? null : pix.tipo();
+        pixChave = pix == null ? null : pix.chave();
+    }
+
     protected Usuario() {}
 
     public Usuario(String nome) {

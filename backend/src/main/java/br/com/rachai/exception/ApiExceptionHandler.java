@@ -12,6 +12,11 @@ import java.util.TreeMap;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
+    @ExceptionHandler(IllegalArgumentException.class)
+    ResponseEntity<ErroResponse> argumentoInvalido(IllegalArgumentException exception) {
+        return erro(HttpStatus.BAD_REQUEST, exception.getMessage());
+    }
+
     public record ErroResponse(String mensagem, Map<String, String> campos) {}
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

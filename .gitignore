@@ -10,3 +10,8 @@ target/
 .DS_Store
 Rachai_Pacote_Handoff_GPT_Work/
 docs/.qa/
+
+# Artefatos privados e binários da publicação
+deploy/backups/
+deploy/tools/
+deploy/rachai.jar

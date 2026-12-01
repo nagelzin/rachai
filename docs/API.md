@@ -148,3 +148,7 @@ O DTO de despesa agora inclui `participantes[].valorParte` (string de duas casas
 | DELETE | `/comprovante?versao=1` | Sessão de membro e CSRF | 200, despesa com nova versão e comprovante null |
 
 POST substitui o único comprovante existente. Toda mutação confere versão sob lock do grupo. O arquivo e os metadados são gravados/removidos na mesma transação. Uma edição dos dados da despesa preserva o comprovante. Arquivo ausente: 404; arquivo inválido: 400; limite multipart excedido: 413; versão desatualizada: 409. FormData não deve receber Content-Type manual: o navegador define o boundary. Tamanho máximo 5 MB, requisição máxima 6 MB; JPG/PNG/PDF, imagens até 16 MP. A conferência PDF é por assinatura, sem parser completo/antivírus. Imagens abrem no navegador; PDFs são sempre attachment para leitura no dispositivo. Download tem Cache-Control no-store, nosniff e CSP sandbox. Não há rota pública de arquivo.
+
+## Chave Pix opcional
+
+O cadastro aceita `pix` opcional e a própria conta pode alterá-lo via `PUT /api/auth/eu/pix`, com sessão e CSRF. A consulta de sugestões de acerto inclui `recebedorPix` somente para membros do grupo. Detalhes, formato, privacidade e migração em [CHAVE_PIX.md](CHAVE_PIX.md).

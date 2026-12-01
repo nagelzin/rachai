@@ -25,7 +25,15 @@ public class ContaService {
         if (usuarios.existsByEmail(email))
             throw new ConflitoException(
                     "Não foi possível cadastrar com esse e-mail. Tente entrar na sua conta.");
-        return UsuarioResponse.from(
-                usuarios.saveAndFlush(new Usuario(r.nome(), email, senhas.encode(r.senha()))));
+        var usuario = new Usuario(r.nome(), email, senhas.encode(r.senha()));
+        if (r.pix() != null) usuario.atualizarPix(r.pix().tipo(), r.pix().chave());
+        return UsuarioResponse.from(usuarios.saveAndFlush(usuario));
+    }
+
+    @Transactional
+    public UsuarioResponse atualizarPix(Long usuarioId, PixRequest pix) {
+        var usuario = usuarios.findById(usuarioId).orElseThrow();
+        usuario.atualizarPix(pix.tipo(), pix.chave());
+        return UsuarioResponse.from(usuarios.saveAndFlush(usuario));
     }
 }

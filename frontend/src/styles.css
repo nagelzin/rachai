@@ -779,3 +779,32 @@ progress {
   padding-block: 0.75rem;
   border-bottom: 1px solid #dbe4db;
 }
+
+/* Chave Pix: campos opcionais e cópia manual em telas pequenas. */
+.pix-fields {
+  min-width: 0;
+  margin: 20px 0;
+  padding: 16px;
+  border: 1px solid #cad5c8;
+  border-radius: 12px;
+}
+.pix-fields legend {
+  font-weight: 700;
+  padding: 0 6px;
+}
+.pix-receiver {
+  margin: 16px 0;
+  min-width: 0;
+}
+.pix-receiver input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.pix-receiver small {
+  display: block;
+  margin-top: 8px;
+}
+.pix-receiver [role='status']:empty {
+  display: none;
+}

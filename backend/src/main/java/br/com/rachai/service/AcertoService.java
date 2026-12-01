@@ -67,6 +67,10 @@ public class AcertoService {
                                 a -> {
                                     var d = pessoas.get(a.devedorId());
                                     var r = pessoas.get(a.recebedorId());
+                                    var recebedor =
+                                            membros.findByIdAndGrupoId(a.recebedorId(), grupoId)
+                                                    .orElseThrow()
+                                                    .getUsuario();
                                     return new AcertosResponse.Item(
                                             a.devedorId(),
                                             a.recebedorId(),
@@ -74,7 +78,8 @@ public class AcertoService {
                                             r.usuarioId(),
                                             d.nome(),
                                             r.nome(),
-                                            a.valor().toPlainString());
+                                            a.valor().toPlainString(),
+                                            recebedor == null ? null : recebedor.getPix());
                                 })
                         .toList();
         var texto =
@@ -162,7 +167,7 @@ public class AcertoService {
                                 () ->
                                         new br.com.rachai.exception.ConflitoException(
                                                 "Este acerto não corresponde às sugestões atuais."
-                                                    + " Atualize a lista."));
+                                                        + " Atualize a lista."));
         autorizar(sugestao.devedorUsuarioId(), sugestao.recebedorUsuarioId());
         return RegistroAcertoResponse.from(
                 registros.saveAndFlush(
@@ -198,7 +203,7 @@ public class AcertoService {
         if (devedor == null || recebedor == null)
             throw new br.com.rachai.exception.ConflitoException(
                     "Corrija os vínculos legados das despesas antes de registrar pagamentos entre"
-                        + " contas.");
+                            + " contas.");
         var id = atual.obter().getId();
         if (!id.equals(devedor) && !id.equals(recebedor))
             throw new org.springframework.security.access.AccessDeniedException(

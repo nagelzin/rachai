@@ -1,12 +1,31 @@
-# Rachaí
+# Rachaí — Entrega final
 
 Aplicação web responsiva para organizar despesas em grupo. Esta entrega implementa **as Ondas 1–8 (T01–T42) e contas/convites (T43–T50)**: grupos privados, despesas, divisão igual ou personalizada, comprovantes, histórico, detalhamento dos saldos, sugestões de acerto, registro de pagamentos e acompanhamento de pendências.
 
-O código está pronto para revisão local. O estado atual está em [Onda 8](docs/ONDA_8.md); a conclusão formal depende da homologação, das Issues e da revisão/integração da equipe. O Rachaí registra pagamentos informados pelas pessoas e não executa transferências bancárias.
+**Entrega acadêmica de 01/12/2026.** Esta versão reúne a implementação das oito ondas, as melhorias de interface, o cadastro e a cópia da chave Pix e os arquivos de publicação na Azure. O Rachaí registra pagamentos informados pelas pessoas e não executa nem verifica transferências bancárias. O parcelamento entre integrantes permanece uma proposta de evolução.
+
+## Acessar a aplicação
+
+**[Abrir o Rachaí na web](https://rachai.52.159.85.59.sslip.io/)**
+
+Crie sua conta, reúna os participantes em um grupo por convite e registre as despesas. Em **Contas do grupo**, consulte saldos, acertos e histórico de pagamentos. A disponibilidade da aplicação depende da VM e dos créditos da hospedagem.
+
+## Materiais da entrega final
+
+| Material | Arquivos |
+| --- | --- |
+| Pitch | [Slides em PDF](docs/pitch/Rachai_Pitch_2026-12-01_Revisado.pdf) · [PowerPoint](docs/pitch/Rachai_Pitch_2026-12-01_Revisado.pptx) |
+| Demonstração | [Vídeo da jornada](docs/pitch/Video_Demo_Racha%C3%AD.mp4) |
+| Vídeo do projeto | [Apresentação em vídeo](docs/video/2026-2_EquipeRachai_Video.mp4) |
+| Portfólio | [Ficha em PDF](docs/portfolio/2026-2_EquipeRachai_ficha.pdf) · [Ficha em PowerPoint](docs/portfolio/2026-2_EquipeRachai_ficha.pptx) |
+| Teste com usuário | [Relatório](docs/teste-usuario/Relatorio_de_Teste_Racha%C3%AD.pdf) · [Vídeo do teste](docs/teste-usuario/Video_Teste_Racha%C3%AD.mp4) |
+
+Para reproduzir a publicação, consulte o [guia da Azure](docs/PUBLICACAO_AZURE.md) e a pasta [deploy](deploy/). O código-fonte está em [backend](backend/), [frontend](frontend/) e [database](database/). Senhas, backups e configurações privadas não são versionados.
+
+**Equipe:** Arthur Felipe De Chaves Da Silva, Éder Antônio dos Santos do Nascimento e Lucas Gabriel Nagel.
 
 ## Fontes de verdade
 
-- [PROJECT_CONTEXT_RACHAI.md](PROJECT_CONTEXT_RACHAI.md): contexto, regras e ordem das ondas.
 - [STACK.docx](STACK.docx): tecnologias, versões e decisões do setup.
 - [BACKLOG.xlsx](BACKLOG.xlsx): tarefas, responsáveis e vínculo com Issues.
 - [Execução da Onda 1](docs/ONDA_1.md): implementação e evidências anteriores.
@@ -60,6 +79,7 @@ O setup salva senhas aleatórias no `.env` ignorado pelo Git. O script de inicia
 @database/migrations/005_divisao_igual.sql
 @database/migrations/006_comprovantes.sql
 @database/migrations/007_acertos_divisao_personalizada.sql
+@database/migrations/008_chave_pix.sql
 ```
 
 `ddl.sql` cria a base de usuários, grupos, participantes e despesas; as migrações acrescentam credenciais, vínculos por conta, convites, pagador, envolvidos e versão das despesas. Não faz DROP nem altera schemas existentes. Oracle faz commit implícito de DDL: em caso de falha parcial, inspecione o schema antes de repetir o script. `inserts.sql` preserva o usuário legado de demonstração, sem credenciais. Novos usuários devem criar sua conta na interface. Não repita o seed como rotina de inicialização. Para um schema já existente, execute somente `.\scripts\migrate-oracle.ps1`; não execute novamente o init.
@@ -88,7 +108,7 @@ Abra [http://127.0.0.1:5173](http://127.0.0.1:5173). Vite encaminha `/api` para 
 
 Crie sua conta com nome, e-mail e senha de 15 a 128 caracteres. Após entrar, crie um grupo: você será administrador e membro. A outra pessoa também cria uma conta; convide o e-mail dela no grupo. Ela verá o convite em Meus grupos e poderá aceitar ou recusar. Somente o aceite concede acesso. Não há envio de e-mail externo.
 
-A conta vem da sessão; não existe responsável configurado no frontend. Dados legados permanecem no banco sem serem atribuídos a novas contas. Recuperação de senha e verificação de e-mail aguardam escopo próprio. O ambiente continua local; HTTPS e cookie Secure são necessários em eventual publicação. Veja [contas e convites](docs/ACESSO_E_CONVITES.md).
+A conta vem da sessão; não existe responsável configurado no frontend. Dados legados permanecem no banco sem serem atribuídos a novas contas. Recuperação de senha e verificação de e-mail aguardam escopo próprio. A publicação usa HTTPS e cookie Secure, conforme o [guia da Azure](docs/PUBLICACAO_AZURE.md). Veja também [contas e convites](docs/ACESSO_E_CONVITES.md) e [chave Pix](docs/CHAVE_PIX.md).
 
 Sem Oracle, a tela inicial pode ser inspecionada, mas as operações de cadastro/consulta precisam do backend conectado ao banco. Não há modo simulado de produção.
 
@@ -134,9 +154,9 @@ Pastas sem uso (hooks, routes, assets, config) não foram criadas artificialment
 
 ## Processo de equipe
 
-Remoto: [nagelzin/rachai](https://github.com/nagelzin/rachai). O repositório remoto estava vazio no setup. O trabalho local está na branch `task/onda-1`, ainda sem commits, push ou PR: o contexto exige revisão e compreensão humana antes de incorporar código gerado por IA.
+Repositório: [nagelzin/rachai](https://github.com/nagelzin/rachai). A branch principal `main` reúne a entrega final. O histórico preserva as entregas anteriores das Ondas 1–4 e 5–8.
 
-As 50 tarefas T01–T50 têm issues reais publicadas em 02/11/2026. Todas estão implementadas localmente, com evidências anteriores nos documentos das ondas. As issues permanecem abertas para conferência dos critérios, homologação final, revisão humana e integração. Responsáveis e estimativas do backlog foram preservados; T43–T50 continuam com responsável a definir. Nenhum teste ou build foi repetido nesta atualização. Números e links em [docs/ISSUES_GITHUB.md](docs/ISSUES_GITHUB.md) e na coluna Issue # do backlog. O código permanece nos dois commits locais; seu envio ao GitHub ainda está pendente.
+As 50 tarefas T01–T50 têm issues vinculadas ao backlog, com evidências de implementação nos documentos das ondas. Números e links estão em [docs/ISSUES_GITHUB.md](docs/ISSUES_GITHUB.md) e na coluna Issue # de [BACKLOG.xlsx](BACKLOG.xlsx). Consulte as próprias issues para acompanhar seu estado de revisão. Os resultados de testes abaixo são registros das respectivas etapas de desenvolvimento; não representam uma nova execução de testes nesta entrega.
 
 ## Usar as despesas da Onda 2
 

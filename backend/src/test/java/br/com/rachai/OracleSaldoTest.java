@@ -518,4 +518,79 @@ class OracleSaldoTest {
                 .andExpect(status().isNoContent());
         mvc.perform(get(url()).with(user(bruno.getEmail()))).andExpect(status().isNotFound());
     }
+
+    @Test
+    void pixPrivadoEditavelRemovivelSemAlterarAcertos() throws Exception {
+        criar("20.00", pa.getId(), List.of(pb.getId()));
+        String endpoint = "/api/grupos/" + grupo.getId() + "/acertos/sugestoes";
+        mvc.perform(
+                        put("/api/auth/eu/pix")
+                                .with(user(ana.getEmail()))
+                                .with(csrf())
+                                .contentType("application/json")
+                                .content("{\"tipo\":\"EMAIL\",\"chave\":\" pix@example.com \"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.pix.chave").value("pix@example.com"));
+        em.flush();
+        em.clear();
+        mvc.perform(get("/api/auth/eu").with(user(ana.getEmail())))
+                .andExpect(jsonPath("$.pix.chave").value("pix@example.com"));
+        mvc.perform(get("/api/auth/eu").with(user(bruno.getEmail())))
+                .andExpect(jsonPath("$.pix").isEmpty());
+        mvc.perform(get(endpoint).with(user(bruno.getEmail())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sugestoes[0].recebedorPix.chave").value("pix@example.com"))
+                .andExpect(jsonPath("$.sugestoes[0].valor").value("20.00"))
+                .andExpect(
+                        jsonPath("$.resumo")
+                                .value(
+                                        org.hamcrest.Matchers.not(
+                                                org.hamcrest.Matchers.containsString(
+                                                        "pix@example.com"))));
+        mvc.perform(get(endpoint).with(user(fora.getEmail()))).andExpect(status().isNotFound());
+        mvc.perform(get(endpoint)).andExpect(status().isUnauthorized());
+        mvc.perform(
+                        put("/api/auth/eu/pix")
+                                .with(user(ana.getEmail()))
+                                .contentType("application/json")
+                                .content("{}"))
+                .andExpect(status().isForbidden());
+        mvc.perform(
+                        put("/api/auth/eu/pix")
+                                .with(csrf())
+                                .contentType("application/json")
+                                .content("{}"))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(
+                        put("/api/auth/eu/pix")
+                                .with(user(ana.getEmail()))
+                                .with(csrf())
+                                .contentType("application/json")
+                                .content("{\"tipo\":\"CPF\",\"chave\":\"errada\"}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(
+                        put("/api/auth/eu/pix")
+                                .with(user(ana.getEmail()))
+                                .with(csrf())
+                                .contentType("application/json")
+                                .content("{\"tipo\":\"EMAIL\",\"chave\":\"nova@example.com\"}"))
+                .andExpect(status().isOk());
+        em.flush();
+        em.clear();
+        mvc.perform(get(endpoint).with(user(bruno.getEmail())))
+                .andExpect(jsonPath("$.sugestoes[0].recebedorPix.chave").value("nova@example.com"));
+        mvc.perform(
+                        put("/api/auth/eu/pix")
+                                .with(user(ana.getEmail()))
+                                .with(csrf())
+                                .contentType("application/json")
+                                .content("{\"tipo\":\"\",\"chave\":\"\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.pix").isEmpty());
+        em.flush();
+        em.clear();
+        mvc.perform(get(endpoint).with(user(bruno.getEmail())))
+                .andExpect(jsonPath("$.sugestoes[0].recebedorPix").isEmpty())
+                .andExpect(jsonPath("$.sugestoes[0].valor").value("20.00"));
+    }
 }

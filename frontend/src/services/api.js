@@ -43,6 +43,8 @@ export async function request(path, options = {}) {
 const post = (path, data) =>
   request(path, { method: 'POST', body: JSON.stringify(data) });
 export const api = {
+  atualizarPix: (pix) =>
+    request('/auth/eu/pix', { method: 'PUT', body: JSON.stringify(pix) }),
   consultarProgresso: (id, signal) =>
     request(`/grupos/${id}/progresso`, { signal, cache: 'no-store' }),
   registrarAcerto: (id, dados) => post(`/grupos/${id}/acertos`, dados),

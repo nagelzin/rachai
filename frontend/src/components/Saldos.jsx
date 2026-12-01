@@ -10,7 +10,12 @@ const situacoes = {
   ZERADO: 'Saldo zerado',
 };
 
-export default function Saldos({ grupoId, usuarioId, revisao }) {
+export default function Saldos({
+  grupoId,
+  usuarioId,
+  revisao,
+  compacto = false,
+}) {
   const [tentativa, setTentativa] = useState(0);
   const [resposta, setResposta] = useState(null);
   const [detalhe, setDetalhe] = useState(null);
@@ -32,20 +37,25 @@ export default function Saldos({ grupoId, usuarioId, revisao }) {
   }, [grupoId, chave]);
   return (
     <section
-      className="card balances"
+      className={compacto ? 'balances balances-compact' : 'card balances'}
       aria-labelledby="saldos-titulo"
       aria-busy={carregando}
     >
-      <span className="eyebrow">AS CONTAS DA TURMA</span>
-      <h2 id="saldos-titulo">Saldos do grupo</h2>
-      <p>O que cada pessoa pagou menos sua parte nas despesas.</p>
-      <button
-        className="secondary"
-        disabled={carregando}
-        onClick={() => setTentativa((n) => n + 1)}
-      >
-        {carregando ? 'Atualizando saldos…' : 'Atualizar saldos'}
-      </button>
+      {!compacto && <span className="eyebrow">AS CONTAS DA TURMA</span>}
+      <h2 id="saldos-titulo">Saldos das despesas</h2>
+      <p>
+        Comparação das despesas por pessoa, antes dos pagamentos entre
+        participantes. Veja o valor restante na aba Acertos.
+      </p>
+      {!compacto && (
+        <button
+          className="secondary"
+          disabled={carregando}
+          onClick={() => setTentativa((n) => n + 1)}
+        >
+          {carregando ? 'Atualizando saldos…' : 'Atualizar saldos'}
+        </button>
+      )}
       <Feedback error={atual?.erro} />
       {carregando && <p role="status">Calculando saldos…</p>}
       {atual?.dados && !atual.dados.completo && (
@@ -89,16 +99,6 @@ export default function Saldos({ grupoId, usuarioId, revisao }) {
                   <span>{situacoes[p.situacao]}</span>
                   <strong>{formatMoney(p.saldo.replace(/^-/, ''))}</strong>
                 </p>
-                <dl>
-                  <div>
-                    <dt>Pagou nas despesas</dt>
-                    <dd>{formatMoney(p.totalPago)}</dd>
-                  </div>
-                  <div>
-                    <dt>Sua parte nas despesas</dt>
-                    <dd>{formatMoney(p.totalDevido)}</dd>
-                  </div>
-                </dl>
                 <button
                   className="text-button"
                   aria-expanded={detalhe === p.participanteId}
@@ -113,11 +113,23 @@ export default function Saldos({ grupoId, usuarioId, revisao }) {
                     : 'Ver despesas deste saldo'}
                 </button>
                 {detalhe === p.participanteId && (
-                  <DetalheSaldo
-                    key={`${chave}-${p.participanteId}`}
-                    grupoId={grupoId}
-                    participanteId={p.participanteId}
-                  />
+                  <>
+                    <dl>
+                      <div>
+                        <dt>Pagou nas despesas</dt>
+                        <dd>{formatMoney(p.totalPago)}</dd>
+                      </div>
+                      <div>
+                        <dt>Sua parte nas despesas</dt>
+                        <dd>{formatMoney(p.totalDevido)}</dd>
+                      </div>
+                    </dl>
+                    <DetalheSaldo
+                      key={`${chave}-${p.participanteId}`}
+                      grupoId={grupoId}
+                      participanteId={p.participanteId}
+                    />
+                  </>
                 )}
               </li>
             ))}

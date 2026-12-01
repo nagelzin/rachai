@@ -10,4 +10,9 @@ public record CadastroRequest(
                 String email,
         @NotBlank(message = "Informe uma senha.")
                 @Size(min = 15, max = 128, message = "Use de 15 a 128 caracteres na senha.")
-                String senha) {}
+                String senha,
+        @jakarta.validation.Valid PixRequest pix) {
+    public CadastroRequest(String nome, String email, String senha) {
+        this(nome, email, senha, null);
+    }
+}

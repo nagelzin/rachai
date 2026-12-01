@@ -38,4 +38,9 @@ public class ContaController {
     public UsuarioResponse eu() {
         return UsuarioResponse.from(atual.obter());
     }
+
+    @PutMapping("/eu/pix")
+    public UsuarioResponse atualizarPix(@Valid @RequestBody PixRequest pix) {
+        return contas.atualizarPix(atual.obter().getId(), pix);
+    }
 }

@@ -1,0 +1,108 @@
+name: rachai-publico
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: '3'
+
+services:
+  oracle:
+    image: container-registry.oracle.com/database/free:23.26.0.0-lite@sha256:2b54beb4e3cfd0434918c2e43bc1f88da78ecc5e9c16fc7d8bbeb62ecbb62e11
+    environment:
+      ORACLE_PWD: ${ORACLE_ADMIN_PASSWORD:?Configure .env privado}
+      ORACLE_CHARACTERSET: AL32UTF8
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+    shm_size: 1g
+    mem_limit: 3g
+    restart: unless-stopped
+    logging: *logging
+    networks:
+      privado:
+        ipv4_address: 172.30.54.4
+
+  api:
+    image: ${JAVA_IMAGE:?Defina imagem JRE 21 fixada por digest}
+    user: '10001:10001'
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    command: ['java', '-XX:MaxRAMPercentage=60', '-XX:+ExitOnOutOfMemoryError', '-jar', '/app/rachai.jar']
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      SERVER_PORT: 8081
+      ORACLE_URL: jdbc:oracle:thin:@oracle:1521/FREEPDB1
+      ORACLE_USERNAME: rachai
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD:?Configure .env privado}
+      COOKIE_SECURE: 'true'
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+      SERVER_TOMCAT_REMOTEIP_INTERNAL_PROXIES: '172\.30\.54\.2'
+      SERVER_TOMCAT_REMOTEIP_REMOTE_IP_HEADER: x-forwarded-for
+      SERVER_TOMCAT_REMOTEIP_PROTOCOL_HEADER: x-forwarded-proto
+    volumes:
+      - ./rachai.jar:/app/rachai.jar:ro
+    depends_on:
+      oracle:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'bash', '-c', 'exec 3<>/dev/tcp/127.0.0.1/8081']
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 45s
+    mem_limit: 768m
+    restart: unless-stopped
+    logging: *logging
+    networks:
+      privado:
+        ipv4_address: 172.30.54.3
+
+  transfer:
+    profiles: ['maintenance']
+    image: ${JAVA_IMAGE:?Defina imagem JRE 21}
+    user: '${TRANSFER_UID:-1000}:${TRANSFER_GID:-1000}'
+    read_only: true
+    environment:
+      ORACLE_URL: jdbc:oracle:thin:@oracle:1521/FREEPDB1
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD:?Configure .env privado}
+    volumes:
+      - ./tools:/tools:ro
+      - ./backups:/backups
+    entrypoint: ['java', '-cp', '/tools:/tools/ojdbc.jar', 'RachaiData']
+    mem_limit: 256m
+    networks:
+      - privado
+
+  web:
+    image: ${CADDY_IMAGE:?Defina imagem Caddy fixada por digest}
+    environment:
+      SITE_HOST: ${SITE_HOST:?Defina hostname publico}
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./dist:/srv:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+    mem_limit: 128m
+    restart: unless-stopped
+    logging: *logging
+    networks:
+      privado:
+        ipv4_address: 172.30.54.2
+
+networks:
+  privado:
+    ipam:
+      config:
+        - subnet: 172.30.54.0/24
+
+volumes:
+  oracle-data:
+  caddy-data:
+  caddy-config:

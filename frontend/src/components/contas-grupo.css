@@ -1,0 +1,149 @@
+.accounts-panel {
+  min-width: 0;
+}
+.accounts-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.accounts-heading h2 {
+  margin: 0;
+}
+.accounts-heading button {
+  padding: 10px 16px;
+}
+.accounts-overview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: center;
+  padding: 20px;
+  border-radius: 14px;
+  background: #fff5df;
+  margin-bottom: 24px;
+}
+.accounts-settled {
+  background: #edf5e9;
+}
+.accounts-overview strong {
+  display: block;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: 1.3;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+.accounts-overview p {
+  margin: 0 0 10px;
+  font-size: 0.85rem;
+}
+.accounts-overview progress {
+  display: block;
+  width: 100%;
+  margin: 0;
+  accent-color: #17664b;
+}
+.accounts-tabs {
+  display: flex;
+  margin-bottom: 24px;
+  border: 1px solid #cad5c8;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.accounts-tabs button {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 6px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #143d40;
+  font-size: 0.85rem;
+}
+.accounts-tabs button[aria-selected='true'] {
+  background: #17664b;
+  color: white;
+}
+.accounts-tabs button:focus-visible {
+  outline: 3px solid #ce9f36;
+  outline-offset: -4px;
+}
+.accounts-panel [role='tabpanel'][hidden] {
+  display: none;
+}
+.accounts-panel [role='tabpanel'] {
+  min-width: 0;
+}
+.accounts-panel .balance-list {
+  margin-top: 12px;
+}
+.accounts-panel .balance-list > li {
+  padding: 16px 0;
+}
+.accounts-panel .balance-list p {
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.accounts-panel .balance-list h3 {
+  margin-top: 0;
+}
+.accounts-panel .balance-result {
+  font-size: 1.1rem;
+}
+.accounts-panel .balance-list button {
+  max-width: 100%;
+}
+.accounts-panel .balance-list > .personal-payment-pending {
+  background: #fff0ee;
+  border: 1px solid #c74535;
+  border-left-width: 4px;
+  border-radius: 12px;
+  padding: 16px;
+  margin-block: 12px;
+}
+.accounts-panel .personal-payment-label {
+  color: #9b291d;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.balances-compact h2 {
+  font-size: 1.15rem;
+}
+.balances-compact > p {
+  font-size: 0.85rem;
+}
+.accounts-explanation {
+  margin-top: 24px;
+  padding: 14px 0;
+  border-top: 1px solid #dbe1d6;
+  border-bottom: 1px solid #dbe1d6;
+}
+.accounts-explanation summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.accounts-explanation p {
+  font-size: 0.85rem;
+}
+.accounts-sharing {
+  margin-top: 20px;
+}
+.accounts-sharing .actions {
+  margin: 16px 0;
+}
+.accounts-sharing textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+@media (max-width: 420px) {
+  .accounts-overview {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 16px;
+  }
+  .accounts-tabs button {
+    font-size: 0.8rem;
+  }
+}

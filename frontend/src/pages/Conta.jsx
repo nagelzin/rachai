@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { api } from '../services/api.js';
 import Feedback from '../components/Feedback.jsx';
+import CamposPix from '../components/CamposPix.jsx';
 
 export default function Conta({ onEntrar, aviso }) {
   const [cadastro, setCadastro] = useState(false);
   const [visivel, setVisivel] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [pix, setPix] = useState({ tipo: '', chave: '' });
   async function enviar(event) {
     event.preventDefault();
     if (busy) return;
@@ -23,7 +25,7 @@ export default function Conta({ onEntrar, aviso }) {
     let contaCriada = false;
     try {
       if (cadastro) {
-        await api.cadastrar({ nome, email, senha });
+        await api.cadastrar({ nome, email, senha, pix: pix.tipo ? pix : null });
         contaCriada = true;
       }
       await api.entrar(email, senha);
@@ -121,6 +123,9 @@ export default function Conta({ onEntrar, aviso }) {
             <small id="senha-ajuda">
               Use de 15 a 128 caracteres. Uma frase longa é uma boa opção.
             </small>
+          )}
+          {cadastro && (
+            <CamposPix pix={pix} onChange={setPix} disabled={busy} />
           )}
           <Feedback error={error} />
           <button className="primary" disabled={busy}>

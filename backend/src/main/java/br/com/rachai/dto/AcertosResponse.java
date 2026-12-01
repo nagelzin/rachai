@@ -16,5 +16,6 @@ public record AcertosResponse(
             Long recebedorUsuarioId,
             String devedorNome,
             String recebedorNome,
-            String valor) {}
+            String valor,
+            br.com.rachai.model.ChavePix recebedorPix) {}
 }

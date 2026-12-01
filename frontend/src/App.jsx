@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Inicio from './pages/Inicio.jsx';
 import Grupo from './pages/Grupo.jsx';
 import Conta from './pages/Conta.jsx';
+import MinhaConta from './pages/MinhaConta.jsx';
 import { api } from './services/api.js';
 import Feedback from './components/Feedback.jsx';
 
@@ -49,6 +50,9 @@ function GrupoAberto({ id, usuario }) {
 }
 export default function App() {
   const [id, setId] = useState(currentId);
+  const [minhaConta, setMinhaConta] = useState(
+    window.location.hash === '#conta',
+  );
   const [usuario, setUsuario] = useState(null);
   const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState('');
@@ -56,7 +60,10 @@ export default function App() {
   const [retry, setRetry] = useState(0);
   const [saindo, setSaindo] = useState(false);
   useEffect(() => {
-    const navigate = () => setId(currentId());
+    const navigate = () => {
+      setId(currentId());
+      setMinhaConta(window.location.hash === '#conta');
+    };
     const expirar = () => {
       setUsuario(null);
       setAviso('Sua sessão terminou. Entre novamente para continuar.');
@@ -129,6 +136,7 @@ export default function App() {
         {usuario ? (
           <nav className="account-nav" aria-label="Sua conta">
             <a href="#">Meus grupos</a>
+            <a href="#conta">Minha conta</a>
             <span title={usuario.email}>{usuario.nome}</span>
             <button className="secondary" disabled={saindo} onClick={sair}>
               {saindo ? 'Saindo…' : 'Sair'}
@@ -167,6 +175,12 @@ export default function App() {
             setId(null);
             window.location.hash = '';
           }}
+        />
+      ) : minhaConta ? (
+        <MinhaConta
+          key={usuario.id}
+          usuario={usuario}
+          onAtualizar={setUsuario}
         />
       ) : id ? (
         <GrupoAberto key={`${usuario.id}-${id}`} id={id} usuario={usuario} />
